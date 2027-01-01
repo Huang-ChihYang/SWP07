@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="臺北市 YouBike 2.0 即時站點地圖，可查詢借車及還車空位。">
+<title>臺北 YouBike 即時地圖 | SWP07</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#19312b;background:#f5f7f5;--green:#136c4f;--light:#e5f4e9;--line:#dce5df;--muted:#62766d;--orange:#c67a10;--red:#c84b4b;--gray:#738078}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #e4a83d;outline-offset:2px}a{color:var(--green);text-underline-offset:3px}header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:19px 30px;background:#fff;border-bottom:1px solid var(--line)}.brand{display:flex;gap:14px;align-items:center}.brand-icon{display:grid;place-items:center;background:#136c4f;color:white;border-radius:16px;width:54px;height:54px;font-size:29px;flex:none}.brand h1{font-size:clamp(1.23rem,2.6vw,1.75rem);margin:0;letter-spacing:-.035em}.brand p{font-size:.84rem;margin:4px 0 0;color:var(--muted)}.header-actions{display:flex;align-items:center;gap:14px}.status{display:flex;gap:7px;align-items:center;font-size:.83rem;color:var(--muted);white-space:nowrap}.status-dot{width:8px;height:8px;border-radius:50%;background:var(--gray)}.status[data-state="live"] .status-dot{background:#22a76b}.status[data-state="error"] .status-dot{background:var(--red)}.status[data-state="loading"] .status-dot{background:var(--orange)}.refresh{background:var(--green);color:#fff;border:0;border-radius:9px;font-weight:650;padding:10px 15px;white-space:nowrap}.refresh:hover{background:#0d573e}.refresh:disabled{opacity:.6;cursor:wait}.shell{max-width:1660px;margin:auto;padding:23px 28px 16px}.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}.stat{padding:15px 19px;background:#fff;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}.stat-label{font-size:.85rem;color:var(--muted);font-weight:600}.stat strong{display:block;font-size:clamp(1.4rem,3vw,1.9rem);font-variant-numeric:tabular-nums;color:#153c30;margin-top:5px}.stat-symbol{border-radius:10px;background:#e5f4e9;color:var(--green);height:40px;width:40px;display:grid;place-items:center;font-size:1.28rem}.stat:nth-child(2) .stat-symbol{background:#e6f4ed}.stat:nth-child(3) .stat-symbol{background:#f4eedc;color:#88600e}.dashboard{display:grid;grid-template-columns:350px minmax(0,1fr);height:calc(100dvh - 250px);min-height:470px;max-height:900px;background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 8px 24px #18392b0a}.sidebar{display:flex;min-height:0;flex-direction:column;border-right:1px solid var(--line);z-index:2;background:white}.panel{padding:18px 18px 12px;border-bottom:1px solid var(--line)}.panel h2{font-size:1.08rem;margin:0 0 14px}.field{position:relative;display:flex;align-items:center;margin-bottom:10px}.field span{position:absolute;left:13px;color:var(--muted);pointer-events:none;font-size:1.3rem}.field input{width:100%;padding:12px 12px 12px 38px}.field input,select{border:1px solid #cfddd2;background:#f7faf8;color:#203b31;border-radius:8px}.district{display:flex;align-items:center;gap:9px;margin-bottom:12px;font-size:.85rem;color:var(--muted)}select{min-width:0;flex:1;padding:9px}.filters{display:flex;flex-wrap:wrap;gap:6px}.filter{border:1px solid #d8e4dc;background:#fff;border-radius:20px;padding:7px 11px;font-size:.8rem;color:#435c50;white-space:nowrap}.filter:hover{border-color:var(--green)}.filter.active{background:var(--light);border-color:#90c7ab;color:#125a41;font-weight:700}.results{padding:13px 18px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted)}.results strong{font-size:.9rem;color:#1d342c}.station-list{list-style:none;padding:0 13px 10px;margin:0;overflow:auto;flex:1;min-height:0}.station{display:block;width:100%;padding:12px;text-align:left;border:1px solid transparent;border-bottom-color:#edf1ee;background:#fff;border-radius:8px;color:#1d342c}.station:hover,.station.selected{background:#edf8f0;border-color:#b5d9c3}.station-name{font-size:.94rem;line-height:1.4;font-weight:700;display:flex;align-items:center;gap:8px}.availability-dot{height:9px;width:9px;border-radius:50%;background:var(--gray);flex:none}.green{background:#22855b}.orange{background:#d99323}.red{background:#d34c4c}.gray{background:#7c8b83}.station-address{display:block;color:var(--muted);font-size:.79rem;padding-left:17px;margin-top:4px;line-height:1.5}.station-values{display:flex;gap:17px;align-items:center;margin-top:9px;padding-left:17px;font-size:.82rem;color:#4e685b}.station-values b{font-size:1.03rem;color:#1b714e;margin-left:4px}.station-values span:nth-child(2) b{color:#655424}.station-values .closed{color:#747e78;font-weight:600}.more{display:block;margin:8px auto;border:1px solid #b9d6c5;border-radius:7px;background:white;color:var(--green);padding:9px 20px}.empty{padding:30px 16px;text-align:center;font-size:.9rem;line-height:1.7;color:var(--muted)}.map-area{position:relative;min-height:0;background:#e9eee9;isolation:isolate}#map{width:100%;height:100%;background:#e9eee9}.map-caption{position:absolute;top:14px;left:14px;z-index:500;display:flex;gap:7px;align-items:center;background:#fff;padding:10px 13px;border-radius:9px;box-shadow:0 2px 12px #243b2e25;font-weight:700;font-size:.85rem}.map-caption small{color:var(--muted);font-weight:400}.map-tools{position:absolute;top:14px;right:14px;z-index:500}.map-tools button{box-shadow:0 2px 12px #243b2e25;background:white;border:none;border-radius:9px;padding:10px 12px;color:#214c3b;font-size:.84rem;font-weight:650}.legend{position:absolute;bottom:30px;left:14px;z-index:500;background:white;box-shadow:0 2px 12px #243b2e25;border-radius:10px;padding:11px 13px;font-size:.76rem;display:grid;gap:6px;pointer-events:none}.legend strong{font-size:.8rem;margin-bottom:2px}.legend div{display:flex;align-items:center;gap:7px}.bike-pin{background:transparent;border:none;display:grid;place-items:center}.pin-core{display:grid;place-items:center;color:white;font-weight:750;border:1.5px solid white;border-radius:50%;box-shadow:0 1px 4px #21423480;width:23px;height:23px;font-size:10px}.pin-core.tiny{width:12px;height:12px;border-width:1.5px;font-size:0}.pin-core.selected{outline:3px solid #ffdb65;outline-offset:2px}.pin-core.gray{background:#7c8b83}.pin-core.green{background:#23875d}.pin-core.orange{background:#d99323}.pin-core.red{background:#d34c4c}.map-alert{position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:600;background:#fff4e1;border:1px solid #e9c77b;color:#80500d;font-size:.84rem;max-width:90%;width:max-content;padding:10px 12px;border-radius:8px;box-shadow:0 2px 9px #0002}.map-alert[hidden]{display:none}.leaflet-popup-content{margin:16px;min-width:225px;line-height:1.45}.popup-title{font-size:1rem;font-weight:750;color:#203b31;margin:0 0 4px}.popup-address{color:#65796e;font-size:.8rem;margin:0 0 11px}.popup-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.popup-box{padding:9px 11px;border-radius:8px;background:#e8f5eb}.popup-box:nth-child(2){background:#f5f0df}.popup-box span{font-size:.75rem;color:#54665b}.popup-box strong{font-size:1.5rem;display:block;color:#19704b}.popup-box:nth-child(2) strong{color:#876522}.popup-meta{font-size:.74rem;color:#60766b;line-height:1.6}.footer{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:12px;color:var(--muted);font-size:.78rem}.map-failed{padding:90px 30px;text-align:center;color:#516b5d}.map-failed h2{font-size:1.1rem}.leaflet-container{font-family:inherit}
+@media(max-width:760px){header{padding:13px 14px;gap:8px}.brand-icon{width:43px;height:43px;font-size:24px;border-radius:11px}.brand{gap:9px}.brand p{font-size:.73rem}.header-actions{gap:4px;flex-direction:column;align-items:flex-end}.status{font-size:.71rem}.refresh{padding:7px 10px;font-size:.78rem}.shell{padding:13px 10px}.summary{gap:6px;margin-bottom:10px}.stat{padding:11px 9px;display:block}.stat-label{font-size:.72rem}.stat strong{font-size:1.35rem}.stat-symbol{display:none}.dashboard{grid-template-columns:1fr;height:auto;min-height:0;max-height:none}.map-area{height:49dvh;min-height:310px;grid-row:1}.sidebar{grid-row:2;border-right:0;border-top:1px solid var(--line);min-height:370px;max-height:510px}.panel{padding:14px}.station-list{max-height:270px}.legend{bottom:28px;left:9px;padding:9px}.map-caption{top:10px;left:9px;padding:9px}.map-tools{right:9px;top:10px}.map-caption small{display:none}.footer{line-height:1.5;font-size:.73rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="brand-icon" aria-hidden="true">🚲</div><div><h1>臺北 YouBike 即時地圖</h1><p>SWP07 地圖資訊 · 公共自行車查詢</p></div></div>
+  <div class="header-actions"><div class="status" id="status" data-state="loading" role="status"><span class="status-dot"></span><span id="statusText">連線中</span></div><button id="refresh" class="refresh" type="button">重新整理</button></div>
+</header>
+<main class="shell">
+  <section class="summary" aria-label="臺北市全市即時統計">
+    <div class="stat"><div><span class="stat-label">全市站點</span><strong id="totalStations">—</strong></div><div class="stat-symbol" aria-hidden="true">⌖</div></div>
+    <div class="stat"><div><span class="stat-label">可借車輛</span><strong id="totalBikes">—</strong></div><div class="stat-symbol" aria-hidden="true">🚲</div></div>
+    <div class="stat"><div><span class="stat-label">可還空位</span><strong id="totalDocks">—</strong></div><div class="stat-symbol" aria-hidden="true">▤</div></div>
+  </section>
+  <section class="dashboard" aria-label="站點查詢及地圖">
+    <aside class="sidebar" aria-label="站點查詢">
+      <div class="panel">
+        <h2>查詢站點</h2>
+        <label class="field"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="搜尋站名、地址或地區" aria-label="搜尋站名、地址或地區" autocomplete="off"></label>
+        <label class="district">行政區<select id="district"><option value="">全部行政區</option></select></label>
+        <div class="filters" aria-label="站點狀態篩選">
+          <button type="button" class="filter active" data-filter="all" aria-pressed="true">全部</button><button type="button" class="filter" data-filter="rent" aria-pressed="false">可借車</button><button type="button" class="filter" data-filter="return" aria-pressed="false">可還車</button><button type="button" class="filter" data-filter="empty" aria-pressed="false">無車</button>
+        </div>
+      </div>
+      <div class="results"><strong id="resultCount" aria-live="polite">載入站點中…</strong><span>依地圖中心排序</span></div>
+      <ul class="station-list" id="stationList"><li class="empty">正在連接臺北市政府開放資料。</li></ul>
+    </aside>
+    <div class="map-area">
+      <div id="map" aria-label="臺北市 YouBike 站點互動地圖"></div>
+      <div class="map-caption">臺北市 <small>· 點擊站點查看即時資訊</small></div>
+      <div class="map-tools"><button id="resetMap" type="button">⌖ 回到市中心</button></div>
+      <div class="legend"><strong>可借車輛</strong><div><span class="availability-dot green"></span>5 輛以上</div><div><span class="availability-dot orange"></span>1–4 輛</div><div><span class="availability-dot red"></span>0 輛</div><div><span class="availability-dot gray"></span>暫停營運</div></div>
+      <div class="map-alert" id="mapAlert" role="alert" hidden></div>
+    </div>
+  </section>
+  <footer class="footer"><span>資料來源：<a href="https://data.taipei/dataset/detail?id=c6bc8aed-557d-41d5-bfb1-8da24f78f2fb" target="_blank" rel="noopener">臺北市政府交通局開放資料</a> · 每 60 秒更新</span><span id="updated">尚未取得資料</span></footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+'use strict';
+// SWP07: 臺北市政府 YouBike 2.0 JSON API（無須 API Key）
+const API_URL = 'https://tcgbusfs.blob.core.windows.net/dotapp/youbike/v2/youbike_immediate.json';
+const CENTER = [25.0435, 121.5355];
+const INITIAL_ZOOM = 14;
+const REFRESH_MS = 60000;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('zh-TW');
+let stations = [], filtered = [], markers = new Map(), map = null, markerLayer = null;
+let filter = 'all', selectedId = null, listLimit = 35, fetching = false, lastSourceTime = '';
+let tileFailures = 0, dataError = '', mapError = '';
+function updateAlert(){
+  const message = [dataError,mapError].filter(Boolean).join('　');
+  $('mapAlert').textContent = message;
+  $('mapAlert').hidden = !message;
+}
+function setStatus(state, label){
+  $('status').dataset.state = state; $('statusText').textContent = label;
+}
+function numberOrZero(value){const n = Number(value); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;}
+function normalize(raw){
+  if (!Array.isArray(raw)) throw new Error('API 回傳格式不正確');
+  const unique = new Map();
+  for (const s of raw){
+    const lat = Number(s.latitude ?? s.lat), lng = Number(s.longitude ?? s.lng);
+    if(s.latitude == null && s.lat == null || s.longitude == null && s.lng == null) continue;
+    if(!s.sno || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180 || (lat===0 && lng===0)) continue;
+    unique.set(String(s.sno), {
+      id:String(s.sno), name:String(s.sna ?? '未命名站點').replace(/^YouBike\s*2\.0[_\s]*/i,''),
+      district:String(s.sarea ?? ''), address:String(s.ar ?? ''), lat, lng,
+      bikes:numberOrZero(s.available_rent_bikes ?? s.sbi),
+      docks:numberOrZero(s.available_return_bikes ?? s.bemp),
+      capacity:numberOrZero(s.quantity ?? s.Quantity ?? s.tot),
+      active:String(s.act ?? '1') === '1', updated:String(s.mday ?? s.infoTime ?? ''), sourceUpdated:String(s.srcUpdateTime ?? s.updateTime ?? s.mday ?? '')
+    });
+  }
+  if(!unique.size) throw new Error('沒有有效的站點座標');
+  return Array.from(unique.values());
+}
+function color(s){return !s.active ? 'gray' : s.bikes === 0 ? 'red' : s.bikes < 5 ? 'orange' : 'green';}
+function matches(s, q, district, mode){
+  return (!district || s.district===district) &&
+    (!q || (s.name+' '+s.address+' '+s.district+' '+s.id).toLowerCase().includes(q)) &&
+    (mode==='all' || s.active && (mode==='rent' && s.bikes>0 || mode==='return' && s.docks>0 || mode==='empty' && s.bikes===0));
+}
+function escapeHTML(v){return String(v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function popup(s){
+  return '<h3 class="popup-title">'+escapeHTML(s.name)+'</h3><p class="popup-address">'+escapeHTML(s.district)+' · '+escapeHTML(s.address)+'</p>'+
+    (s.active ? '' : '<p><strong>暫停營運</strong></p>')+
+    '<div class="popup-counts"><div class="popup-box"><span>可借車輛</span><strong>'+s.bikes+'</strong></div><div class="popup-box"><span>可還空位</span><strong>'+s.docks+'</strong></div></div>'+
+    '<div class="popup-meta">站點編號：'+escapeHTML(s.id)+'<br>總停車格：'+s.capacity+' 格<br>站點更新：'+escapeHTML(s.updated || '未提供')+'</div>';
+}
+function markerIcon(s){
+  const tiny = map.getZoom() < 14, size = tiny ? 12 : 23;
+  return L.divIcon({className:'bike-pin',html:'<span class="pin-core '+color(s)+(tiny?' tiny':'')+(s.id===selectedId?' selected':'')+'">'+(s.active?s.bikes:'–')+'</span>',iconSize:[size,size],iconAnchor:[size/2,size/2],popupAnchor:[0,-size/2]});
+}
+function initMap(){
+  if(typeof L==='undefined'){
+    mapError='Leaflet 地圖元件未能載入，請檢查網路後重新開啟網頁。';
+    $('map').innerHTML='<div class="map-failed"><h2>無法載入地圖</h2><p>仍可透過站點清單查詢即時資料。</p></div>';
+    $('resetMap').disabled=true; updateAlert(); return;
+  }
+  map=L.map('map',{zoomControl:false}).setView(CENTER,INITIAL_ZOOM);
+  // OpenStreetMap 圖磚底圖，保留版權標示。
+  L.control.zoom({position:'bottomright'}).addTo(map);
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  tiles.on('tileerror',()=>{if(++tileFailures>=5){mapError='OpenStreetMap 底圖連線不穩，站點資料仍可查詢。';updateAlert();}});
+  tiles.on('tileload',()=>{if(mapError){mapError='';tileFailures=0;updateAlert();}});
+  markerLayer=L.layerGroup().addTo(map);
+  map.on('zoomend',()=>{for(const item of markers.values())item.marker.setIcon(markerIcon(item.station));});
+  map.on('moveend',()=>renderList());
+  $('resetMap').addEventListener('click',()=>map.setView(CENTER,INITIAL_ZOOM));
+}
+function selectStation(id, pan=false){
+  const previous=markers.get(selectedId);
+  selectedId=id;
+  if(previous) previous.marker.setIcon(markerIcon(previous.station));
+  const item=markers.get(id);
+  if(item){
+    item.marker.setIcon(markerIcon(item.station)); item.marker.setZIndexOffset(1000);
+    if(previous && previous!==item) previous.marker.setZIndexOffset(0);
+    if(pan){map.setView([item.station.lat,item.station.lng],Math.max(16,map.getZoom()));item.marker.openPopup();}
+  }
+  renderList();
+}
+function syncMarkers(){
+  if(!map)return;
+  const next=new Set(filtered.map(s=>s.id));
+  for(const [id,item] of markers) if(!next.has(id)){markerLayer.removeLayer(item.marker);markers.delete(id);}
+  // 每筆含經緯度資料皆建立 Leaflet Marker；每次更新同步座標、圖示和 Popup。
+  for(const s of filtered){
+    const existing=markers.get(s.id);
+    if(existing){
+      existing.station=s; existing.marker.setLatLng([s.lat,s.lng]); existing.marker.setIcon(markerIcon(s)); existing.marker.setPopupContent(popup(s));
+    }else{
+      const marker=L.marker([s.lat,s.lng],{icon:markerIcon(s), title:s.name, alt:s.name, keyboard:true}).bindPopup(popup(s),{maxWidth:315});
+      marker.on('click',()=>selectStation(s.id));
+      markerLayer.addLayer(marker);markers.set(s.id,{marker,station:s});
+    }
+  }
+}
+function renderList(){
+  const list=$('stationList');
+  if(!stations.length)return;
+  $('resultCount').textContent='符合 '+fmt(filtered.length)+' 個站點';
+  const center=map?map.getCenter():{lat:CENTER[0],lng:CENTER[1]};
+  const distance=s=>(s.lat-center.lat)**2+((s.lng-center.lng)*0.906)**2;
+  const sorted=[...filtered].sort((a,b)=>distance(a)-distance(b));
+  if(!sorted.length){list.innerHTML='<li class="empty">找不到符合條件的站點。<br>請更換搜尋詞或篩選條件。</li>';return;}
+  list.innerHTML='';
+  const fragment=document.createDocumentFragment();
+  for(const s of sorted.slice(0,listLimit)){
+    const li=document.createElement('li'), button=document.createElement('button');
+    button.type='button';button.className='station'+(s.id===selectedId?' selected':'');
+    button.innerHTML='<span class="station-name"><span class="availability-dot '+color(s)+'"></span>'+escapeHTML(s.name)+'</span><span class="station-address">'+escapeHTML(s.district+' · '+s.address)+'</span><span class="station-values">'+
+      (s.active?'<span>可借<b>'+s.bikes+'</b></span><span>可還<b>'+s.docks+'</b></span>':'<span class="closed">暫停營運</span>')+'</span>';
+    button.addEventListener('click',()=>selectStation(s.id,true));
+    li.appendChild(button);fragment.appendChild(li);
+  }
+  if(sorted.length>listLimit){
+    const li=document.createElement('li'),more=document.createElement('button');
+    more.type='button';more.className='more';more.textContent='載入更多站點';more.onclick=()=>{listLimit+=35;renderList();};li.appendChild(more);fragment.appendChild(li);
+  }
+  list.appendChild(fragment);
+}
+function applyFilters(reset=true){
+  if(reset){listLimit=35;$('stationList').scrollTop=0;}
+  const q=$('search').value.trim().toLowerCase(), district=$('district').value;
+  filtered=stations.filter(s=>matches(s,q,district,filter));
+  if(selectedId && !filtered.some(s=>s.id===selectedId))selectedId=null;
+  syncMarkers();renderList();
+}
+function updateStats(){
+  const active=stations.filter(s=>s.active);
+  $('totalStations').textContent=fmt(stations.length);
+  $('totalBikes').textContent=fmt(active.reduce((n,s)=>n+s.bikes,0));
+  $('totalDocks').textContent=fmt(active.reduce((n,s)=>n+s.docks,0));
+  const districts=[...new Set(stations.map(s=>s.district).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  const chosen=$('district').value;
+  $('district').replaceChildren(new Option('全部行政區',''),...districts.map(d=>new Option(d,d)));
+  $('district').value=districts.includes(chosen)?chosen:'';
+  lastSourceTime=stations.reduce((latest,s)=>s.sourceUpdated>latest?s.sourceUpdated:latest,'');
+  $('updated').textContent='資料時間：'+(lastSourceTime || '來源未提供')+'（臺北時間）';
+}
+async function fetchStations(){
+  if(fetching)return;fetching=true;$('refresh').disabled=true;setStatus('loading','更新中');
+  const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),15000);
+  try{
+    const response=await fetch(API_URL,{cache:'no-store',signal:ctrl.signal});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    stations=normalize(await response.json());
+    dataError='';updateAlert();updateStats();applyFilters(false);
+    setStatus('live','即時資料');
+  }catch(err){
+    console.warn('YouBike API:',err);
+    dataError=stations.length?'更新失敗，目前顯示上次成功取得的資料。':'即時資料暫時無法載入，請檢查網路或重新整理。';
+    setStatus('error',stations.length?'更新失敗（舊資料）':'連線失敗');
+    if(!stations.length){$('resultCount').textContent='尚無資料';$('stationList').innerHTML='<li class="empty">目前無法連接即時 API。<br>請按「重新整理」重試。</li>';}
+    updateAlert();
+  }finally{clearTimeout(timeout);fetching=false;$('refresh').disabled=false;}
+}
+$('search').addEventListener('input',()=>applyFilters());
+$('district').addEventListener('change',()=>applyFilters());
+for(const b of document.querySelectorAll('.filter'))b.addEventListener('click',()=>{
+  filter=b.dataset.filter;for(const other of document.querySelectorAll('.filter')){const active=other===b;other.classList.toggle('active',active);other.setAttribute('aria-pressed',String(active));}applyFilters();
+});
+$('refresh').addEventListener('click',fetchStations);
+initMap();
+fetchStations();
+setInterval(fetchStations,REFRESH_MS);
+</script>
+</body>
+</html>
